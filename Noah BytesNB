@@ -1,0 +1,237 @@
+--// PLAYER
+local player = game.Players.LocalPlayer
+local char = player.Character or player.CharacterAdded:Wait()
+local hrp = char:WaitForChild("HumanoidRootPart")
+
+player.CharacterAdded:Connect(function(c)
+	char = c
+	hrp = c:WaitForChild("HumanoidRootPart")
+end)
+
+--// SERVICES
+local rs = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+local UIS = game:GetService("UserInputService")
+
+--// PATHS
+local brainrots = workspace:WaitForChild("Brainrots")
+local ascZone = workspace:WaitForChild("RarityZones"):WaitForChild("Ascendant")
+
+-- BACK LOCATION (EDIT IF GUSTO MO)
+local backPos = workspace:WaitForChild("Misc"):WaitForChild("RollRandom"):WaitForChild("ROOT")
+
+--// REMOTE
+local remote = rs:WaitForChild("Libraries"):WaitForChild("Packet"):WaitForChild("RemoteEvent")
+
+--// GUI
+local gui = player.PlayerGui:FindFirstChild("Fly for Brainrot!") or Instance.new("ScreenGui")
+gui.Name = "Fly for Brainrot!"
+gui.ResetOnSpawn = false
+gui.Parent = player.PlayerGui
+
+local frame = Instance.new("Frame", gui)
+frame.Size = UDim2.new(0,250,0,450)
+frame.Position = UDim2.new(0,50,0,50)
+frame.BackgroundColor3 = Color3.fromRGB(35,35,35)
+frame.Active = true
+frame.Draggable = true
+Instance.new("UICorner", frame)
+
+local title = Instance.new("TextLabel", frame)
+title.Size = UDim2.new(1,0,0,30)
+title.Text = "Fly for Brainrot!"
+title.BackgroundColor3 = Color3.fromRGB(25,25,25)
+title.TextColor3 = Color3.new(1,1,1)
+
+local yt = Instance.new("TextLabel", frame)
+yt.Size = UDim2.new(1,0,0,20)
+yt.Position = UDim2.new(0,0,0,30)
+yt.Text = "YouTube: Noah BytesNB"
+yt.BackgroundTransparency = 1
+yt.TextColor3 = Color3.fromRGB(180,180,180)
+
+local container = Instance.new("Frame", frame)
+container.Size = UDim2.new(1,0,1,-50)
+container.Position = UDim2.new(0,0,0,50)
+container.BackgroundTransparency = 1
+
+-- TOGGLE MAKER
+local function makeToggle(text,y)
+	local state={value=false}
+	local b=Instance.new("TextButton",container)
+	b.Size=UDim2.new(0,220,0,35)
+	b.Position=UDim2.new(0,15,0,y)
+	b.Text=text..": OFF"
+	b.BackgroundColor3=Color3.fromRGB(90,90,90)
+	b.TextColor3=Color3.new(1,1,1)
+	Instance.new("UICorner",b)
+
+	b.MouseButton1Click:Connect(function()
+		state.value=not state.value
+		b.Text=text..": "..(state.value and "ON" or "OFF")
+	end)
+
+	return state
+end
+
+-- TOGGLES
+local autoAsc = makeToggle("Auto Ascendant",0)
+local autoOG = makeToggle("Auto OG",45)
+local autoInstant = makeToggle("Auto Instant",90)
+local autoCash = makeToggle("Auto Cash",135)
+local autoRebirth = makeToggle("Auto Rebirth",180)
+local autoBuy = makeToggle("Auto Buy +10",225)
+local antiCheat = makeToggle("Anti-Cheat",270)
+
+-- PICKUP
+local function pickup(br)
+	for _,v in pairs(br:GetDescendants()) do
+		if v:IsA("ProximityPrompt") then
+			pcall(function() fireproximityprompt(v) end)
+		end
+	end
+	for _,p in pairs(br:GetDescendants()) do
+		if p:IsA("BasePart") then
+			pcall(function()
+				firetouchinterest(hrp,p,0)
+				firetouchinterest(hrp,p,1)
+			end)
+		end
+	end
+end
+
+-- CHECKS
+local function inAsc(pos)
+	local s=ascZone.Size/2
+	local p=ascZone.Position
+	return math.abs(pos.X-p.X)<=s.X
+	and math.abs(pos.Y-p.Y)<=s.Y
+	and math.abs(pos.Z-p.Z)<=s.Z
+end
+
+local function isOG(v)
+	for _,d in pairs(v:GetDescendants()) do
+		if d:IsA("TextLabel") and string.find(string.lower(d.Text),"og") then
+			return true
+		end
+	end
+	return false
+end
+
+-- MAIN LOOP
+task.spawn(function()
+	while true do
+		for _,v in pairs(brainrots:GetChildren()) do
+			local part=v:FindFirstChild("HumanoidRootPart")
+			if part then
+
+				if autoInstant.value then
+					pickup(v)
+				end
+
+				-- ASCENDANT
+				if autoAsc.value and inAsc(part.Position) then
+					hrp.CFrame = part.CFrame + Vector3.new(0,2,0)
+					task.wait(0.1)
+					pickup(v)
+					task.wait(1)
+					hrp.CFrame = backPos.CFrame + Vector3.new(0,3,0)
+				end
+
+				-- OG
+				if autoOG.value and isOG(v) then
+					hrp.CFrame = part.CFrame + Vector3.new(0,2,0)
+					task.wait(0.1)
+					pickup(v)
+					task.wait(1)
+					hrp.CFrame = backPos.CFrame + Vector3.new(0,3,0)
+				end
+
+			end
+		end
+		task.wait(0.05)
+	end
+end)
+
+-- AUTO CASH
+task.spawn(function()
+	while true do
+		if autoCash.value then
+			for i=1,30 do
+				local str="\v"..string.char(i)
+				pcall(function()
+					remote:FireServer(unpack({buffer.fromstring(str)}))
+				end)
+				task.wait(0.1)
+			end
+		end
+		task.wait(1)
+	end
+end)
+
+-- REBIRTH
+task.spawn(function()
+	while true do
+		if autoRebirth.value then
+			remote:FireServer(unpack({buffer.fromstring("\016")}))
+		end
+		task.wait(0.3)
+	end
+end)
+
+-- BUY
+task.spawn(function()
+	while true do
+		if autoBuy.value then
+			remote:FireServer(unpack({buffer.fromstring("\018\n")}))
+		end
+		task.wait(0.2)
+	end
+end)
+
+-- ANTICHEAT
+task.spawn(function()
+	while true do
+		if antiCheat.value then
+			hrp.Velocity=Vector3.new()
+			hrp.RotVelocity=Vector3.new()
+		end
+		task.wait(0.1)
+	end
+end)
+
+-- TOGGLE BUTTON
+local toggleBtn=Instance.new("TextButton",gui)
+toggleBtn.Size=UDim2.new(0,30,0,30)
+toggleBtn.BackgroundColor3=Color3.fromRGB(50,50,50)
+toggleBtn.Text="🔻"
+toggleBtn.TextColor3=Color3.new(1,1,1)
+Instance.new("UICorner",toggleBtn)
+
+local open=true
+
+local function update()
+	toggleBtn.Position=UDim2.new(0,frame.Position.X.Offset+220,0,frame.Position.Y.Offset)
+end
+update()
+frame:GetPropertyChangedSignal("Position"):Connect(update)
+
+local function toggle()
+	open=not open
+	toggleBtn.Text=open and "🔻" or "🔺"
+	frame.Size=open and UDim2.new(0,250,0,450) or UDim2.new(0,250,0,50)
+
+	for _,v in pairs(container:GetChildren()) do
+		if v:IsA("TextButton") then
+			v.Visible=open
+		end
+	end
+end
+
+toggleBtn.MouseButton1Click:Connect(toggle)
+
+UIS.InputBegan:Connect(function(i,g)
+	if not g and i.KeyCode==Enum.KeyCode.RightShift then
+		toggle()
+	end
+end)
